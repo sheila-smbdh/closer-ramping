@@ -1,6 +1,6 @@
 # New Hire Ramp SOP
 
-Oct 30, 2026 · @Sheila
+Oct 30, 2026 · @Sheila · updated Dec 3, 2026 to match the scheduled tasks that run today
 
 ## Purpose and scope
 
@@ -10,9 +10,9 @@ This SOP is how SMB Deal Hunter takes a new closer from hire to the end of ramp 
 | --- | --- |
 | Sheila | The roster (names and dates), the roadmap rules, keep-or-cut decisions with Jay |
 | Jay | Mock calls, call reviews, feedback, approval onto the closer calendar, keep-or-cut decisions with Sheila |
-| Claude | Pulling and checking the data, the daily alert, the Monday digest, office hour prep, chasing Jay's feedback at checkpoints |
+| Claude | Pulling and checking the data, the daily milestone sweep, the Saturday ramp table, the ramp dashboard, tagging Jay at checkpoints |
 
-Everything posts to #new-hire-onboarding, a Slack channel with only Sheila and Jay. New hires are not in it.
+Everything posts to #new-hire-onboarding (`C0CD29P851Q`), a Slack channel with only Sheila and Jay. New hires are not in it.
 
 ## Key dates and definitions
 
@@ -82,23 +82,28 @@ Jay's feedback is the basis for the 5th and 10th call checkpoints, so every piec
 1. **Rubric:** all reviews use the latest call review rubric (the sheet ending ...GsicTc78), not the old "Call Review" tab.
 2. **Call audit and self-review:** the new hire grades a top closer's call before the mock, then grades their own mock recording. Jay checks the self-review shows they understand what matters.
 3. **Jay's mock feedback:** logged as open items per rep (for example, Oliver: rebate explained wrong; Tyler: more personality in discovery).
-4. **Checkpoint reviews:** when a rep reaches their 5th and 10th showed closer call, Claude tags Jay in the channel and asks him to review one recent call against the open items.
-5. **Follow-up:** if Jay hasn't replied, Claude re-pings him in the thread each morning until he does, then logs each item as fixed, still open, or new.
+4. **Checkpoint reviews:** when a rep reaches their 5th or 10th showed closer call and Jay has open items for them in `config/feedback.json`, the daily milestone sweep tags Jay the next weekday and asks him to review one recent call against the open items and reply with fixed or still open. Each checkpoint posts once.
+5. **Follow-up:** there is no automatic re-ping. Jay's reply is logged by hand: in a normal session, each item in `config/feedback.json` is marked fixed or still open, or a new one is added. Once a rep has no open items, their checkpoints stop posting.
 6. **Setter call reviews:** in setter week, the rep picks 1–2 calls for Jay to review at cohort office hours, live or async.
 
 Jay can post feedback in a reply thread in any format, for example: *Oliver, call with X 10/28. Fix: rushed price. Better: discovery.*
 
 ## Monitoring cadence
 
-Three posts go to #new-hire-onboarding, and each one only says what Sheila or Jay need to act on.
+Two scheduled posts go to #new-hire-onboarding. The milestone sweep only says what Sheila or Jay need to act on; the ramp table is for reference.
 
-| Post | When | What it covers |
-| --- | --- | --- |
-| Daily alert | 7:00 AM ET, weekdays | One line per rep who needs action: a checkpoint call review due (Jay tagged), a ramp month ending within 7 days, a setter-week day short of 6 booked or 4 live, a setter promote with no self-set closer calls for 5 weekdays, a floor at risk, a near miss to decide, a date that disagrees with its source. On a quiet day, one line saying nothing needs you. |
-| Monday digest | 7:30 AM ET, Mondays, separate post | Each ramping rep compared with past reps at the same day of the same ramp month (booked, showed, closes, cash, CTC), as an image; setter promote self-set volume by pre-ramp month. |
-| Office hour prep | 24 hours before each cohort session | Weekly per cohort until the cadence is set. Format to be reworked with Sheila. |
+| Post | Scheduled task | When (ET) | What it covers |
+| --- | --- | --- | --- |
+| Daily milestone sweep | New Closer Daily milestone sweep | Runs every day at 6:53 AM; posts only when something is due | One message tagging Jay and Sheila, one entry per rep who needs action: a free replacement period ending (14, 7 and 3 days before, and the last weekday before it; Jay gives a keep-or-replace call), a ramp month 1–3 ending in 7 days (pace against target and floor), a ramp month 1–3 just ended (final numbers and the path, keep or cut decision), and a 5th or 10th showed call reached while Jay has open feedback items. Reminders that would land on a weekend move to the Friday before and results to the Monday after, so it normally posts only on weekdays. Each reminder posts once. On a quiet day it posts nothing. |
+| Saturday ramp table | Saturday ramp table | Saturdays, 7:42 AM, data through Friday | An image with every ramping rep at the same point in their ramp month, compared with past reps (booked, showed, closes, cash, CTC), plus anyone who finished month 3 that week. Reps come from `weekly_table.reps` in `config/roster.json`. |
 
-Empty sections are left out; nothing is posted just to fill space.
+Also refreshed every morning, with nothing posted to Slack:
+
+| Output | Scheduled task | When (ET) | What it covers |
+| --- | --- | --- | --- |
+| Ramp dashboard | Ramp dashboard refresh | Daily, 7:23 AM, data through yesterday | The "New Closer Ramp Months 1–3" dashboard: each 2026 new-hire closer in each ramp month next to that month's expectation. |
+
+Not running today: the Monday digest (replaced by the Saturday ramp table on 11/3) and office hour prep (no scheduled task; prepared on request). Step-by-step routines: `docs/milestone_routine.md`, `docs/weekly_table_routine.md`, `docs/dashboard_routine.md`.
 
 ## Data sources and rules
 
@@ -139,14 +144,16 @@ Each number has one main source and a backup, and conflicts are flagged rather t
 
 **Claude**
 
-- [ ] Pull and check the data each morning; flag any source conflict
-- [ ] Post the daily alert, Monday digest and office hour prep
-- [ ] Tag Jay at checkpoints and follow up until he answers; log his feedback
+- [ ] Read the New Hire Tracker Roster tab and the EOD and Sales Trackers each morning; stop and post nothing if the Roster tab can't be read
+- [ ] Post the daily milestone sweep when something is due, and the Saturday ramp table
+- [ ] Refresh the ramp dashboard each morning
+- [ ] Tag Jay at 5th and 10th showed-call checkpoints while he has open items
+- [ ] Update `config/feedback.json` from Jay's replies when asked, in a normal session
 
 **Open items**
 
 - Choose one convention for the ramp-month comparison numbers
 - Connect Zoom so shows and call length can be verified
-- Rework the office hour prep format
+- Rework the office hour prep format and decide whether it should be a scheduled post
 - Set Jay's office hour cadence per cohort
 - Design the database for storing every run
