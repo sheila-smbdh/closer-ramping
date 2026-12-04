@@ -27,7 +27,7 @@ Three dates drive everything, and they are entered on the Roster tab of the New 
 | First self-set call | Setter promotes only: the first closer call they booked to themselves. Pre-ramp month 1 starts here. |
 | Paused clock | A setter promote's pre-ramp clock stops while they are away and restarts when they return. |
 | Booked call | A 45-minute discovery call on the rep's calendar in Close, whether or not the prospect showed. |
-| Showed call | A discovery call where the prospect showed up. Counted from EOD reports, capped at the day's booked discovery calls. |
+| Showed call | A discovery call where the prospect showed up, as the call reviewer settles it (Zoom guests, recordings, the closer's form). Set and follow-up calls don't count. |
 | Setter call | A 15–20 minute intro call. If a setter call turns into a pitch and runs about 45 minutes, it counts as a closer call. |
 | Call-to-close (CTC) | Closes ÷ showed calls. |
 
@@ -112,18 +112,16 @@ Each number has one main source and a backup, and conflicts are flagged rather t
 | Metric | Main source | Backup / cross-check |
 | --- | --- | --- |
 | Roster and dates | Roster tab, New Hire Tracker | Close, Slack, Google Calendar, Calendly |
-| Booked discovery calls | Close (45-minute meetings) | Calendly, Google Calendar |
-| Setter calls and self-sets | Close | Calendly |
-| Showed calls, offers, closes | EOD tracker | Sales Tracker |
+| Booked and showed discovery calls | Call reviewer (Supabase `call-reviewer`, `eod` schema: Close, Zoom, recordings and the closer's form) | Close, Calendly |
+| Setter calls and self-sets | Call reviewer (`eod.calls`, set calls) and setter-data (Supabase) | Close, Calendly |
+| Offers, closes | Sales Tracker | Call reviewer |
 | Cash collected | 2M tracker (read-only) | Sales Tracker daily inputs |
 | Calendar capacity | Messi reports in #sales-reports | Calendly |
 | Jay's feedback | #new-hire-onboarding, Granola notes | Review sheets |
 
 **Known gaps**
 
-- Close can't show whether a prospect actually showed, or how long a call ran. Zoom recording length would settle both, and Zoom is not connected yet.
-- EOD reports are missing some days; on those days shows are left uncounted, not guessed.
-- Some reps log setter calls as closer calls in their EODs; shows are capped at the day's booked discovery calls until Zoom lengths are available.
+- The call reviewer only has offers from 11/20, so offers stay on the Sales Tracker for now.
 - The Weekly/Monthly Report numbers mix conventions (go-live window, first-call window, calendar month); one convention still needs to be chosen.
 - The 2M tracker is never modified; it is read only.
 
@@ -153,7 +151,6 @@ Each number has one main source and a backup, and conflicts are flagged rather t
 **Open items**
 
 - Choose one convention for the ramp-month comparison numbers
-- Connect Zoom so shows and call length can be verified
 - Rework the office hour prep format and decide whether it should be a scheduled post
 - Set Jay's office hour cadence per cohort
 - Design the database for storing every run

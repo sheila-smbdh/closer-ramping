@@ -11,8 +11,8 @@ The method is fixed (docs/decisions.md and the docstring in `ramp/dashboard_data
 `DATE` = today's date (US Eastern), `YYYY-MM-DD`. Data runs through yesterday.
 
 1. Start from the latest `main`: `git fetch origin main && git checkout -B claude/ramp-dashboard origin/main`. Then `mkdir -p data/snapshots/$DATE`.
-2. Get the two sheets (read-only), following docs/sheets.md. That writes `data/snapshots/$DATE/eod_tracker.json` and `sales_inputs.json`.
-3. Build: `python3 -m ramp.dashboard_data $DATE`. It writes `outputs/$DATE/ramp_dashboard.json` and prints one line per row. Check that every live rep has a row for their current month, and that no number looks broken (for example 0 live calls for a rep who filed EODs that month).
+2. Get the numbers (read-only), following docs/sheets.md: call counts from the call reviewer, then the Sales Tracker. That writes `data/snapshots/$DATE/eod_tracker.json` and `sales_inputs.json`.
+3. Build: `python3 -m ramp.dashboard_data $DATE`. It writes `outputs/$DATE/ramp_dashboard.json` and prints one line per row. Check that every live rep has a row for their current month, and that no number looks broken (for example 0 live calls for a rep who was taking calls that month).
 4. Publish to the dashboard (Artifact tool, url above):
    - Read the `datasets/ramp` document with ArtifactData `get` and note its `version` and its current `source.url`.
    - Upload the new file: Artifact publish with `url`, `asset: true` and `file_path` = `outputs/$DATE/ramp_dashboard.json`. Keep the returned `/_blob/<id>` url exactly as given.
@@ -22,7 +22,7 @@ The method is fixed (docs/decisions.md and the docstring in `ramp/dashboard_data
 
 ## Rules
 
-- Read-only everywhere except the dashboard's `ramp` dataset and its file, and the git push. No Slack posts, and never write to Google Sheets.
+- Read-only everywhere except the dashboard's `ramp` dataset and its file, and the git push. No Slack posts, and never write to Google Sheets or Supabase.
 - Don't change the page (`files/index.html`) in a run.
 - If a source can't be read, don't publish a partial file. Leave yesterday's data up and say what failed in the run summary.
-- New hire: add them to `dashboard.reps` (and `weekly_table.reps`) with their `go_live` and `eod_names` (their name as the EOD Tracker writes it), in a normal session. Their Sales Tracker name is their roster `name` unless `sales_name` says otherwise.
+- New hire: add them to `dashboard.reps` (and `weekly_table.reps`) with their `go_live` and `eod_names` (their full Close user name, as the call reviewer writes it), in a normal session. Their Sales Tracker name is their roster `name` unless `sales_name` says otherwise.

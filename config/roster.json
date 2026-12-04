@@ -105,7 +105,8 @@
    "go_live": null,
    "close_user": "Quinn Donelan",
    "eod_names": [
-    "Quinn"
+    "Quinn",
+    "Quinn Donelan"
    ],
    "cohort": "ydq",
    "time_off": [
@@ -118,7 +119,8 @@
      "2026-10-25"
     ]
    ],
-   "time_off_note": "Stopped new self-setting ~9/9 (Granola notes), Panama trip, back Mon 10/26. Submitted PTO: 9/4, 10/3-10/10, 10/18-10/23. Pending Sheila's confirmation."
+   "time_off_note": "Stopped new self-setting ~9/9 (Granola notes), Panama trip, back Mon 10/26. Submitted PTO: 9/4, 10/3-10/10, 10/18-10/23. Pending Sheila's confirmation.",
+   "close_user_id": "user_fXLAvRIRIJxMAgcaYa2hH14SuwQphwF5aC9vtvouHob"
   },
   {
    "name": "Yobani",
@@ -133,7 +135,8 @@
     "Yobani Mendoza"
    ],
    "cohort": "ydq",
-   "time_off": []
+   "time_off": [],
+   "close_user_id": "user_TH3XzqxRNb7WhZ5taaJ9v3df27VAaU6KvCnFlCUbq9v"
   },
   {
    "name": "Dave",
@@ -147,7 +150,8 @@
     "David Martin"
    ],
    "cohort": "ydq",
-   "time_off": []
+   "time_off": [],
+   "close_user_id": "user_sByZkVjk2If3ioL4CC26O5JmTWuzzKzDEjr9fzZHJ26"
   },
   {
    "name": "Harry",
@@ -208,7 +212,8 @@
    "go_live": "2026-07-10",
    "tracker_id": "chris",
    "eod_names": [
-    "Chris"
+    "Chris",
+    "Chris Cha"
    ],
    "commission_pct": null,
    "replacement_deadline": null,
@@ -263,7 +268,8 @@
    "first_self_set": "2025-12-01",
    "go_live": "2026-03-04",
    "eod_names": [
-    "EJ"
+    "EJ",
+    "Ezra Isla"
    ],
    "comparison_only": true
   },
