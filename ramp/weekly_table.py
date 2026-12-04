@@ -10,7 +10,8 @@ Writes outputs/<date>/weekly_table.html, weekly_table.png and weekly_table.md.
 Method (Sheila, 11/3; see docs/decisions.md and docs/sheets.md):
 - Ramp month k = calendar month counted from go-live (first 45-min discovery call held).
 - Everyone is compared at the same day of that month: the ramping reps' day as of yesterday.
-- Live calls and offers: EOD Tracker, as reported (Sales Tracker on days with no EOD). Closes and cash: Sales Tracker.
+- Scheduled, live calls and offers: the call reviewer (ramp.call_reviewer, from 12/4; closer calls only). Closes and
+  cash: Sales Tracker.
 - Rows are sorted by the day of the month each closer went live, so similar start days sit together.
 """
 import csv
@@ -147,10 +148,10 @@ class Current:
 
 
 class SheetCurrent:
-    """Ramp-month numbers from the EOD Tracker and Sales Tracker (ramp.sheets), in the shape the tables use.
+    """Ramp-month numbers from eod_tracker.json and the Sales Tracker (ramp.sheets), in the shape the tables use.
 
-    Since 11/3 (Sheila): scheduled, live calls and offers come from the EOD Tracker (Sales Tracker on days with no
-    EOD); closes and cash from the Sales Tracker. Close bookings are no longer used.
+    Since 12/4 (Sheila): scheduled, live calls and offers come from the call reviewer (ramp.call_reviewer), which
+    counts closer calls only; closes and cash from the Sales Tracker. (11/3 to 12/3: the EOD Tracker sheet.)
     """
 
     def __init__(self, sheets):
@@ -230,7 +231,7 @@ def build(run_date, reps=None, separate=False):
                          "cash": at["cash"], "cur": False, "f_live": int(full["live"]), "f_closes": int(full["closes"]),
                          "f_cash": full["cash"], "intro_removed": at["intro_removed"]})
         allrows = sorted(rows + past, key=lambda r: (r["go_live"].day, r["go_live"]))
-        tables.append({"intro_rule": cur.sh.meetings is not None, "month": k, "day": day, "rows": allrows, "current": rows, "past": past, "through": through,
+        tables.append({"intro_rule": cur.sh.meetings is not None and not cur.sh.cr, "month": k, "day": day, "rows": allrows, "current": rows, "past": past, "through": through,
                        "people": people, "left": left, "final": final})
     return tables
 
@@ -368,7 +369,10 @@ def render(run_date, reps=None, prefix="weekly_table", separate=False):
     out = ROOT / "outputs" / run_date
     out.mkdir(parents=True, exist_ok=True)
     through = d(run_date) - timedelta(days=1)
-    sources = ("Live calls and offers: EOD Tracker (the Sales Tracker on days with no EOD). "
+    cr = Sheets(ROOT / "data/snapshots" / run_date).cr
+    sources = ("Live calls: call reviewer (closer calls only; set and follow-up calls left out). "
+               "Offers, closes and cash: Sales Tracker Inputs." if cr else
+               "Live calls and offers: EOD Tracker (the Sales Tracker on days with no EOD). "
                "Closes and cash: Sales Tracker Inputs.")
     html = ("<!doctype html><html><head><meta charset='utf-8'>"
             "<link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap'>"

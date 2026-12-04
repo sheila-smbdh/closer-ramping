@@ -1,13 +1,13 @@
 """Rows for the ramp months 1-3 dashboard: every 2026 new-hire closer, each ramp month they've started.
 
 Usage: python3 -m ramp.dashboard_data <YYYY-MM-DD>
-Reads data/snapshots/<date>/eod_tracker.json and sales_inputs.json (written by ramp.sheets from the EOD Tracker
-and Sales Tracker 2026) and writes outputs/<date>/ramp_dashboard.json: {"through": ..., "rows": [...]}.
+Reads data/snapshots/<date>/eod_tracker.json (call counts, from the call reviewer by ramp.call_reviewer) and
+sales_inputs.json (closes and cash, from the Sales Tracker 2026 by ramp.sheets) and writes outputs/<date>/ramp_dashboard.json: {"through": ..., "rows": [...]}.
 
 Method (Sheila, 11/3; same as the closer-scorecard repo):
 - Ramp month k = calendar month counted from go-live (first 45-min discovery call held).
-- Sched. calls, live calls and offers: EOD Tracker, as each closer reported them; the Sales Tracker on days with
-  no EOD. A blank EOD "showed" = scheduled - no-shows - cancels - reschedules.
+- Sched. calls, live calls and offers: the call reviewer (ramp.call_reviewer, from 12/4: closer calls only, set and
+  follow-up calls left out). Before 12/4: the EOD Tracker, with the Sales Tracker on days with no EOD.
 - Closes (Close 1) and cash: Sales Tracker Inputs.
 - Show rate = live / scheduled. CTC = closes / live.
 """

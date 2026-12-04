@@ -6,8 +6,12 @@
   report (Sched. calls, Live calls, Offers), and is the source of closes (Close 1) and cash.
 This is how the closer-scorecard repo counts them (docs/HANDOFF.md there, "Sources of truth").
 
-Usage: python3 -m ramp.sheets <snapshot_dir> <eod.xlsx> <sales.xlsx>
-Writes <snapshot_dir>/eod_tracker.json and <snapshot_dir>/sales_inputs.json (only the columns used here).
+From 12/4 (Sheila) the call counts come from the call reviewer instead (ramp.call_reviewer writes the same
+eod_tracker.json from Supabase), and only the Sales Tracker is read here: closes and cash.
+
+Usage: python3 -m ramp.sheets <snapshot_dir> <sales.xlsx>              Sales Tracker only (the routines, from 12/4)
+       python3 -m ramp.sheets <snapshot_dir> <eod.xlsx> <sales.xlsx>   also the EOD Tracker sheet (old way)
+Writes <snapshot_dir>/sales_inputs.json, and eod_tracker.json when the EOD Tracker is given (only the columns used).
 """
 import json
 import re
@@ -42,6 +46,20 @@ def _cell(r, i):
 
 def export(snap, eod_xlsx, sales_xlsx):
     import openpyxl
+    eod = None if eod_xlsx is None else _export_eod(openpyxl, eod_xlsx)
+    st = _export_sales(openpyxl, sales_xlsx)
+    snap = Path(snap)
+    f = snap / "eod_tracker.json"
+    if eod is not None and f.exists() and '"source": "call_reviewer"' in f.read_text():
+        print("eod_tracker.json already holds the call reviewer's counts (from 12/4); the EOD Tracker sheet is ignored.")
+        eod = None
+    if eod is not None:
+        f.write_text(json.dumps(eod))
+    (snap / "sales_inputs.json").write_text(json.dumps(st))
+    return (len(eod) if eod is not None else None), len(st)
+
+
+def _export_eod(openpyxl, eod_xlsx):
     wb = openpyxl.load_workbook(eod_xlsx, read_only=True, data_only=True)
     rows = list(wb["Sheet1"].iter_rows(values_only=True))
     hdr = list(rows[0])
@@ -59,6 +77,10 @@ def export(snap, eod_xlsx, sales_xlsx):
                     "posted": str(r[ix["slack_posted_at_utc"]] or ""),
                     # Close lead ids of the calls that showed (listed on EODs from mid-September on).
                     "showed_lead_ids": re.findall(r"lead_[A-Za-z0-9]+", str(_cell(r, ix["showed_leads"]) or ""))})
+    return eod
+
+
+def _export_sales(openpyxl, sales_xlsx):
     wb = openpyxl.load_workbook(sales_xlsx, read_only=True, data_only=True)
     rows = list(wb["Inputs"].iter_rows(values_only=True))
     hdr = list(rows[0])
@@ -71,10 +93,7 @@ def export(snap, eod_xlsx, sales_xlsx):
         st.append({"date": day, "name": str(name).strip(), "sched": _num(r[ix["Sched. calls"]]),
                    "live": _num(r[ix["Live calls"]]), "offers": _num(r[ix["Offers"]]),
                    "closes": _num(r[ix["Close 1"]]), "cash": _num(r[ix["Cash Collected"]])})
-    snap = Path(snap)
-    (snap / "eod_tracker.json").write_text(json.dumps(eod))
-    (snap / "sales_inputs.json").write_text(json.dumps(st))
-    return len(eod), len(st)
+    return st
 
 
 class Sheets:
@@ -84,6 +103,9 @@ class Sheets:
         snap = Path(snap)
         self.eod = json.loads((snap / "eod_tracker.json").read_text())
         self.st = json.loads((snap / "sales_inputs.json").read_text())
+        # Call counts from the call reviewer (ramp.call_reviewer, from 12/4): closer calls only, so no Intro cut, and
+        # a day the call reviewer has no row for had no closer calls (no Sales Tracker fill-in).
+        self.cr = any(r.get("source") == "call_reviewer" for r in self.eod)
         # Close calendar meetings (ramp.close_meetings), for the Intro-call rule. Without the file, no rule.
         self.meetings = None
         if (snap / "close_meetings.json").exists():
@@ -118,9 +140,10 @@ class Sheets:
 
     def _eod_days(self, p):
         names = set(p.get("eod_names", [])) | {p["name"]}
+        uid = p.get("close_user_id")
         days = {}
         for r in self.eod:
-            if r["name"] in names:
+            if r["name"] in names or (uid and r.get("close_user_id") == uid):
                 k = r["date"]
                 # Reposts of the same day: keep the latest one.
                 if k not in days or r["posted"] >= days[k]["posted"]:
@@ -138,7 +161,8 @@ class Sheets:
 
     def measure(self, p, s, e):
         """Totals over [s, e]: scheduled, live, offers from EOD (Sales Tracker on days with no EOD);
-        closes and cash from the Sales Tracker."""
+        closes and cash from the Sales Tracker. With call reviewer rows (from 12/4): scheduled and live from the call
+        reviewer only; offers, closes and cash from the Sales Tracker."""
         eod, st = self._eod_days(p), self._st_days(p)
         out = {"sched": 0, "live": 0, "offers": 0, "closes": 0, "cash": 0,
                "eod_days": 0, "filled_days": [], "inferred_days": [], "resched_removed": 0,
@@ -164,14 +188,15 @@ class Sheets:
                 if adj != sched:
                     out["resched_removed"] += sched - adj
                 out["sched"] += adj
-                kept = self._intro_cut(p, cur, showed, r.get("showed_lead_ids"))
+                kept = showed if self.cr else self._intro_cut(p, cur, showed, r.get("showed_lead_ids"))
                 if kept != showed:
                     out["intro_removed"] += showed - kept
                     out["intro_days"].append(cur)
                 out["live"] += kept
-                out["offers"] += r["offers_made"] or 0
+                if not self.cr:
+                    out["offers"] += r["offers_made"] or 0
                 out["eod_days"] += 1
-            elif f is not None and (f["sched"] or f["live"]):
+            elif not self.cr and f is not None and (f["sched"] or f["live"]):
                 out["sched"] += f["sched"]
                 kept = self._intro_cut(p, cur, f["live"], None)
                 if kept != f["live"]:
@@ -181,6 +206,8 @@ class Sheets:
                 out["offers"] += f["offers"]
                 out["filled_days"].append(cur)
             if f is not None:
+                if self.cr:  # the call reviewer only has offers from 11/20, so offers stay on the Sales Tracker
+                    out["offers"] += f["offers"]
                 out["closes"] += f["closes"]
                 out["cash"] += f["cash"]
             cur += timedelta(days=1)
@@ -196,4 +223,10 @@ class Sheets:
 
 
 if __name__ == "__main__":
-    print(export(*sys.argv[1:4]))
+    a = sys.argv[1:]
+    if len(a) == 2:
+        print(export(a[0], None, a[1]))
+    elif len(a) == 3:
+        print(export(*a))
+    else:
+        raise SystemExit(__doc__)
