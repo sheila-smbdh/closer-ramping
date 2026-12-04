@@ -6,9 +6,9 @@ Usage:
 
 Reads data/snapshots/<date>/roster_sheet.json (the New Hire Tracker's Roster tab, from ramp.roster_sheet: who is
 ramping, go-live dates, status, replacement deadlines; required, the sweep stops without it), config/roster.json
-(lookup keys only: EOD and Sales Tracker names), config/feedback.json (Jay's open items),
-data/milestones_sent.json (what was already posted) and, if present, data/snapshots/<date>/eod_tracker.json and
-sales_inputs.json (numbers through yesterday, from ramp.sheets). Without the snapshot the reminders still go out,
+(lookup keys only: call reviewer and Sales Tracker names), config/feedback.json (Jay's open items),
+data/milestones_sent.json (what was already posted) and, if present, data/snapshots/<date>/eod_tracker.json (call counts
+from the call reviewer, ramp.call_reviewer) and sales_inputs.json (closes and cash, from ramp.sheets). Without the snapshot the reminders still go out,
 just without numbers.
 
 Milestones (Sheila, 11/5; targets from docs/decisions.md and docs/SOP.md):
@@ -266,9 +266,9 @@ def message(today, due, have_numbers):
         out.append("• " + x["lines"][0])
         out += [f"    {line}" for line in x["lines"][1:]]
     if not have_numbers:
-        out += ["", "_Numbers left out: the EOD Tracker and Sales Tracker couldn't be read this morning._"]
+        out += ["", "_Numbers left out: the call reviewer or the Sales Tracker couldn't be read this morning._"]
     else:
-        out += ["", "_Numbers through yesterday from the EOD Tracker (calls) and Sales Tracker (closes, cash). "
+        out += ["", "_Numbers through yesterday from the call reviewer (calls) and Sales Tracker (closes, cash). "
                      "Dates from the New Hire Tracker Roster tab._"]
     return "\n".join(out)
 
