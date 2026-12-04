@@ -17,6 +17,17 @@ Milestones (Sheila, 11/5; targets from docs/decisions.md and docs/SOP.md):
 - Ramp month 1-3 ending: 7 days before the month's last day, with pace against target and floor.
 - Ramp month 1-3 ended: the first weekday after, with final numbers and the keep / path / cut decision it triggers.
 - 5th and 10th showed call (from go-live) while Jay has open feedback items: ask Jay to review a recent call.
+- Pre-ramp call reviews (Sheila, 12/4), dated from the start date (org start; a setter promote's ascension start),
+  for anyone not on the closer calendar yet. From the New Hire Tracker roadmap: call recording audits by day 3 and
+  the end-of-week mock call with the new hire's self-review by day 4 (one reminder); in week 2, full-team call
+  reviews on days 9 and 11, where the new hire picks 1-2 setter calls for Jay to review; and, for new hire closers,
+  the end of week 2, when Jay decides on the closer calendar. The week 1 reminder asks Jay for the new hire's call
+  review Google Sheet and for the feedback he gave after the mock; if either is still missing, Jay is asked again
+  on day 6 and day 10. New hires aren't in the channel: Jay DMs them.
+- Jay's replies are logged in data/review_log.json (python3 -m ramp.milestones log ..., by the routine, from replies
+  under the sweep's posts): the call review sheet link and each feedback item. Logged items count as open items for
+  the 5th and 10th showed-call rechecks, alongside config/feedback.json.
+- The free replacement period reminder also covers people who aren't live yet.
 Advance reminders that land on a weekend move to the Friday before; results move to the Monday after, so nothing
 posts on a weekend unless a run was missed. Each reminder posts once. If a run is missed, the next run sends only
 the latest stage that is due (e.g. "3 days left", not also "7 days left").
@@ -30,6 +41,7 @@ from ramp.build import RAMP, THROTTLED_M2, OPEN_PATH_LINE, NEAR_MISS, ROOT, add_
 
 JAY, SHEILA = "U06Q63DTS13", "U0BM6J8KM32"
 SENT = ROOT / "data/milestones_sent.json"
+REVIEW_LOG = ROOT / "data/review_log.json"
 
 
 def fmt_money(x):
@@ -57,6 +69,24 @@ def fwd_to_weekday(day):
     while day.weekday() >= 5:
         day += timedelta(days=1)
     return day
+
+
+def active(people):
+    """Everyone on the Roster tab who isn't out."""
+    for p in people:
+        if p.get("status") not in ("active", "watch") or p.get("sheet_status") == "Out":
+            continue
+        yield p
+
+
+def preramp(people, today):
+    """Active people who aren't on the closer calendar yet, with the day their pre-ramp started."""
+    for p in active(people):
+        if p.get("go_live") and d(p["go_live"]) <= today:
+            continue
+        start = p.get("ascension_start") if p.get("track") == "setter_promote" else p.get("org_start")
+        if start:
+            yield p, d(start)
 
 
 def ramping(people):
@@ -125,9 +155,10 @@ def events(today, people, feedback, nums):
     """Every reminder group for every ramping closer: (group, [(stage, due, valid_until)], render(stage))."""
     through = today - timedelta(days=1)
     out = []
-    for p in ramping(people):
-        name, gl = p["name"], d(p["go_live"])
-        k_now = next((k for k in range(1, 4) if add_months(gl, k - 1) <= through < add_months(gl, k)), None)
+    for p in active(people):
+        name = p["name"]
+        gl = d(p["go_live"]) if p.get("go_live") else None
+        k_now = next((k for k in range(1, 4) if add_months(gl, k - 1) <= through < add_months(gl, k)), None) if gl else None
         cur = nums.month(p, k_now, through) if k_now else None
         items = open_items(feedback, name)
 
@@ -157,6 +188,8 @@ def events(today, people, feedback, nums):
                     lines.append(f"Jay's open feedback items: {items_text(items)}.")
                 return lines
             out.append((f"{name}:replacement:{dl}", stages, render))
+        if gl is None:
+            continue  # not live yet: the ramp months and showed-call checkpoints start at go-live
 
         # Ramp months 1-3: ending soon, and ended.
         for k in range(1, 4):
@@ -227,7 +260,126 @@ def events(today, people, feedback, nums):
                     return lines
                 due = fwd_to_weekday(day_ + timedelta(days=1))
                 out.append((f"{name}:showed{n}", [(f"call{n}", due, due + timedelta(days=7))], render_cp))
+    out += preramp_events(today, people, feedback)
     return out
+
+
+def preramp_events(today, people, feedback):
+    """Pre-ramp call reviews: what the new hire and Jay need to do in weeks 1-2 (Sheila, 12/4)."""
+    log = review_log()
+    out = []
+    for p, start in preramp(people, today):
+        name, first = p["name"], p["name"].split()[0]
+        if today > start + timedelta(days=27):
+            continue  # weeks 1-2 are long past; only the closer-calendar reminder below can still be live
+        day = lambda n: start + timedelta(days=n - 1)  # day 1 = the start date
+        due = lambda n: fwd_to_weekday(day(n))
+        sheet = (log.get(name) or {}).get("sheet")
+        items = open_items(feedback, name)
+        src = f"(started {fmt_day(start)})"
+
+        def when(x):
+            return "today" if x == today else (f"was due {fmt_day(x)}" if x < today else f"due {fmt_day(x)}")
+
+        def asks(first=first, sheet=sheet, items=items):
+            lines = []
+            if not sheet:
+                lines.append(f"Jay: please reply in this thread with the link to {first}'s call review Google Sheet, so "
+                             f"{first}'s self-reviews and your reviews on it can be checked.")
+            if not items:
+                lines.append(f"Jay: after the mock call, reply here with the feedback you gave {first} (what to fix). "
+                             f"It gets logged, and you'll be reminded to recheck it at {first}'s 5th and 10th showed calls.")
+            return lines
+
+        def render_w1(stage, p=p, first=first, a=due(3), m=due(4), src=src, asks=asks, items=items):
+            lines = [f"*{p['name']}: pre-ramp week 1 call reviews* {src}.",
+                     f"Call recording audits (grade a top closer's recording on the Call Review Rubric): {when(a)}. "
+                     f"End-of-week mock call with you as the client, plus {first}'s self-review of the recording: {when(m)}.",
+                     f"Jay: please DM {first} to get both done if they aren't yet."]
+            lines += asks()
+            if items:
+                lines.append(f"Logged feedback to recheck later: {items_text(items)}.")
+            return lines
+        out.append((f"{name}:preramp:week1", [("audit", due(3), day(14)), ("mock", due(4), day(14))], render_w1))
+
+        if not sheet or not items:
+            def render_ask(stage, p=p, asks=asks):
+                return [f"*{p['name']}: still needed from Jay for the call reviews.*"] + asks()
+            out.append((f"{name}:preramp:jay_inputs",
+                        [("ask1", due(6), day(21)), ("ask2", due(10), day(21))], render_ask))
+
+        def render_w2(stage, p=p, first=first, r1=due(9), r2=due(11), src=src):
+            r = r1 if stage == "review1" else r2
+            return [f"*{p['name']}: setter week (pre-ramp week 2), full-team call review {when(r)}* {src}.",
+                    f"{first} self-reviews on the Call Review Rubric and picks 1-2 setter calls for you to review at "
+                    f"office hours, live or async. Jay: please DM {first} a reminder, and reply here with any new "
+                    f"feedback so it gets logged."]
+        out.append((f"{name}:preramp:week2", [("review1", due(9), day(10)), ("review2", due(11), day(14))], render_w2))
+
+    for p, start in preramp(people, today):
+        if p.get("track") != "new_hire_closer":
+            continue  # setter promotes move on through their self-set months instead
+        name, first = p["name"], p["name"].split()[0]
+        end = start + timedelta(days=13)  # last day of week 2
+        items = open_items(feedback, name)
+
+        def render_grad(stage, p=p, first=first, end=end, items=items):
+            lines = [f"*{p['name']}: pre-ramp week 2 {'ended' if end < today else 'ends'} {fmt_day(end)}; not on the "
+                     f"closer calendar yet.*",
+                     f"Jay: if the call audits, self-review, your feedback, setter calls, CRM and EODs are all clear, "
+                     f"approve {first} for the closer calendar and DM {first}. Sheila enters the go-live date on the "
+                     f"Roster tab once {first}'s first discovery call is held."]
+            if items:
+                lines.append(f"Feedback to check first: {items_text(items)}.")
+            return lines
+        out.append((f"{name}:preramp:graduation",
+                    [("end_week2", back_to_weekday(end), end + timedelta(days=7)),
+                     ("overdue", fwd_to_weekday(end + timedelta(days=8)), end + timedelta(days=21))], render_grad))
+    return out
+
+
+def review_log():
+    return json.loads(REVIEW_LOG.read_text()) if REVIEW_LOG.exists() else {}
+
+
+def all_feedback():
+    """Jay's feedback items: config/feedback.json plus what was logged from his Slack replies."""
+    fb = {k: list(v) for k, v in json.loads((ROOT / "config/feedback.json").read_text()).items()
+          if not k.startswith("_")}
+    for name, rec in review_log().items():
+        fb.setdefault(name, []).extend(rec.get("feedback", []))
+    return fb
+
+
+def log_cmd(args):
+    """Record what Jay sent in Slack (run by the routine, from replies under the sweep's posts).
+
+    log sheet "<name>" <url> <slack link>
+    log feedback "<name>" <YYYY-MM-DD> "<category>" "<issue>" <slack link>
+    log status "<name>" "<issue as logged>" fixed|open <slack link>
+    <name> is the person's name as the Roster tab has it (e.g. "Justin Wood").
+    """
+    log = review_log()
+    kind, name, rest = args[0], args[1], args[2:]
+    rec = log.setdefault(name, {"sheet": None, "feedback": []})
+    if kind == "sheet" and len(rest) == 2:
+        rec["sheet"], rec["sheet_source"] = rest
+    elif kind == "feedback" and len(rest) == 4:
+        dt, cat, issue, src = rest
+        d(dt)
+        if any(f["issue"] == issue for f in rec["feedback"]):
+            print("already logged"); return
+        rec["feedback"].append({"date": dt, "category": cat, "issue": issue, "source": src, "status": "open"})
+    elif kind == "status" and len(rest) == 3 and rest[1] in ("fixed", "open"):
+        hit = [f for f in rec["feedback"] if f["issue"] == rest[0]]
+        if not hit:
+            raise SystemExit(f"no logged item for {name} reads exactly: {rest[0]}")
+        for f in hit:
+            f["status"], f["status_source"] = rest[1], rest[2]
+    else:
+        raise SystemExit(log_cmd.__doc__)
+    REVIEW_LOG.write_text(json.dumps(log, indent=1) + "\n")
+    print(f"logged {kind} for {name}")
 
 
 def sweep(today):
@@ -238,7 +390,7 @@ def sweep(today):
                          "(python3 -m ramp.roster_sheet). Post nothing.")
     from ramp.roster_sheet import merged
     people = merged(snap, roster)
-    feedback = {k: v for k, v in json.loads((ROOT / "config/feedback.json").read_text()).items() if not k.startswith("_")}
+    feedback = all_feedback()
     sent = set(json.loads(SENT.read_text())) if SENT.exists() else set()
     nums = Numbers(snap)
     due, mark = [], []
@@ -258,9 +410,11 @@ def message(today, due, have_numbers):
     if not due:
         return ""
     # Most urgent first: replacement deadlines, then month results, checkpoints, month endings.
-    order = {"replacement": 0, "ended": 1, "showed": 2, "ending": 3}
+    order = {"replacement": 0, "ended": 1, "showed": 2, "ending": 3, "graduation": 4, "preramp": 5}
     due = sorted(due, key=lambda x: next((v for k, v in order.items() if k in x["group"]), 9))
     out = [f"<@{JAY}> <@{SHEILA}> New-closer milestones for {today:%a %-m/%-d}:"]
+    if any("preramp" in x["group"] for x in due):
+        out.append("_New hires aren't in this channel: Jay, please DM them for their part._")
     for x in due:
         out.append("")
         out.append("• " + x["lines"][0])
@@ -274,6 +428,8 @@ def message(today, due, have_numbers):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "log":
+        return log_cmd(sys.argv[2:])
     today = d(sys.argv[1])
     outdir = ROOT / "outputs" / today.isoformat()
     if "--mark" in sys.argv:
