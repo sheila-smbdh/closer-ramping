@@ -1,0 +1,19 @@
+{
+ "due": [
+  {
+   "group": "Justin Wood:preramp:jay_inputs",
+   "stage": "ask1",
+   "lines": [
+    "*Justin Wood: still needed from Jay for the call reviews.*",
+    "Jay: after the mock call, reply here with the feedback you gave Justin (what to fix). It gets logged, and you'll be reminded to recheck it at Justin's 5th and 10th showed calls."
+   ],
+   "keys": [
+    "Justin Wood:preramp:jay_inputs:ask1"
+   ]
+  }
+ ],
+ "mark": [
+  "Justin Wood:preramp:jay_inputs:ask1"
+ ],
+ "numbers": true
+}
