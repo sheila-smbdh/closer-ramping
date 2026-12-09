@@ -38,12 +38,12 @@ Advance reminders that would land on a weekend move to the Friday before, and re
 5. Sweep: `python3 -m ramp.milestones $DATE` (use `python3.13` if `python3` lacks openpyxl). It prints the message and writes `outputs/$DATE/milestones.md` and `milestones.json`.
    - If it prints "Nothing of note today: post nothing.", post nothing. Go to step 8.
 6. Read the message. Check the names, dates and numbers look right (no rep with 0 live calls who was taking calls, no deadline already past).
-7. Post the contents of `outputs/$DATE/milestones.md` exactly as written, as one `slack_send_message` to `C0CD29P851Q`. Then run `python3 -m ramp.milestones $DATE --mark` to log it as sent.
+7. Post the contents of `outputs/$DATE/milestones.md` exactly as written, as one message to `C0CD29P851Q`, **from Augustus** (Sheila, Dec 9, 2026): follow docs/AUGUSTUS.md, the check (`auth.test` must return `U0AQJDPAY4X`), then one `chat.postMessage` with `{"channel": "C0CD29P851Q", "text": <the file's contents>}` (the file is already Slack formatting, and its `<@...>` tags still notify Jay and Sheila). If Augustus fails, send it with `slack_send_message` as Sheila, as docs/AUGUSTUS.md "Fallback" says. Then run `python3 -m ramp.milestones $DATE --mark` to log it as sent.
 8. Commit `data/milestones_sent.json`, `data/review_log.json` (if it exists), `data/snapshots/$DATE` and `outputs/$DATE/milestones.*`, then `git push -u origin claude/milestone-reminders`. Don't open a PR.
 
 ## Rules
 
-- The one post to `C0CD29P851Q` is the only write outside git. Never message anyone else, never write to Google Sheets, Close, Supabase or the tracker.
+- The one post to `C0CD29P851Q` (from Augustus, or as Sheila only when Augustus fails, plus the one fallback line to Sheila that docs/AUGUSTUS.md describes) is the only write outside git. Slack reads stay on the Slack connector. Never message anyone else, never write to Google Sheets, Close, Supabase or the tracker.
 - Post only once a day. If the send fails or its result is unclear, read the channel before retrying, so it never posts twice. Run `--mark` only after the message is in the channel.
 - Don't change the milestone rules, targets or wording in a run.
 - Dates and the people list come only from the New Hire Tracker Roster tab, read that morning. Jay's open feedback items come from `config/feedback.json` (edited in a normal session) and `data/review_log.json` (logged by step 4 from his Slack replies).
