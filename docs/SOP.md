@@ -1,6 +1,6 @@
 # New Hire Ramp SOP
 
-Oct 30, 2026 · @Sheila · updated Dec 3, 2026 to match the scheduled tasks that run today
+Oct 30, 2026 · @Sheila · updated Dec 10, 2026 to match the scheduled tasks that run today
 
 ## Purpose and scope
 
@@ -12,7 +12,7 @@ This SOP is how SMB Deal Hunter takes a new closer from hire to the end of ramp 
 | Jay | Mock calls, call reviews, feedback, approval onto the closer calendar, keep-or-cut decisions with Sheila |
 | Claude | Pulling and checking the data, the daily milestone sweep, the Saturday ramp table, the ramp dashboard, tagging Jay at checkpoints |
 
-Everything posts to #new-hire-onboarding (`C0CD29P851Q`), a Slack channel with only Sheila and Jay. New hires are not in it.
+Everything posts to #new-hire-onboarding (`C0CD29P851Q`), a Slack channel with only Sheila and Jay. New hires are not in it. Since Dec 9 the posts come from Augustus, Zain's Slack bot (`docs/AUGUSTUS.md`); if Augustus fails, the post goes out from Sheila's account and Sheila gets one line saying why.
 
 ## Key dates and definitions
 
@@ -83,7 +83,7 @@ Jay's feedback is the basis for the 5th and 10th call checkpoints, so every piec
 2. **Call audit and self-review:** the new hire grades a top closer's call before the mock, then grades their own mock recording. Jay checks the self-review shows they understand what matters.
 3. **Jay's mock feedback:** logged as open items per rep (for example, Oliver: rebate explained wrong; Tyler: more personality in discovery).
 4. **Checkpoint reviews:** when a rep reaches their 5th or 10th showed closer call and Jay has open items for them (in `config/feedback.json`, or logged from his replies to the sweep in `data/review_log.json`), the daily milestone sweep tags Jay the next weekday and asks him to review one recent call against the open items and reply with fixed or still open. Each checkpoint posts once.
-5. **Follow-up:** there is no automatic re-ping. Jay's reply is logged by hand: in a normal session, each item in `config/feedback.json` is marked fixed or still open, or a new one is added. Once a rep has no open items, their checkpoints stop posting.
+5. **Follow-up:** every sweep run reads the threads under its posts from the last 14 days and logs Jay's and Sheila's replies to `data/review_log.json`: a new hire's call review Google Sheet, feedback Jay gave, and items fixed or still open at a 5th or 10th showed-call recheck. Only what a reply clearly says is logged; anything unclear goes in the run summary. `config/feedback.json` is still edited by hand in a normal session. There is no automatic re-ping. Once a rep has no open items, their checkpoints stop posting.
 6. **Setter call reviews:** in setter week, the rep picks 1–2 calls for Jay to review at cohort office hours, live or async.
 
 Jay can post feedback in a reply thread in any format, for example: *Oliver, call with X 10/28. Fix: rushed price. Better: discovery.*
@@ -112,16 +112,18 @@ Each number has one main source and a backup, and conflicts are flagged rather t
 | Metric | Main source | Backup / cross-check |
 | --- | --- | --- |
 | Roster and dates | Roster tab, New Hire Tracker | Close, Slack, Google Calendar, Calendly |
-| Booked and showed discovery calls | Call reviewer (Supabase `call-reviewer`, `eod` schema: Close, Zoom, recordings and the closer's form) | Close, Calendly |
-| Setter calls and self-sets | Call reviewer (`eod.calls`, set calls) and setter-data (Supabase) | Close, Calendly |
-| Offers, closes | Sales Tracker | Call reviewer |
-| Cash collected | 2M tracker (read-only) | Sales Tracker daily inputs |
+| Booked and showed discovery calls | Call reviewer (Supabase `call-reviewer`, `eod.closer_day_final`: Close, Zoom, recordings and the closer's form; closer calls only, set and follow-up calls left out) | Close, Calendly |
+| Setter promotes' self-set closer calls | Close (no scheduled task counts them yet) | Calendly |
+| Offers, closes | Sales Tracker 2026 (Inputs) | Call reviewer |
+| Cash collected | Sales Tracker 2026 (Inputs) | 2M tracker (read-only; matched the Sales Tracker for every 2026 new hire on 11/3) |
 | Calendar capacity | Messi reports in #sales-reports | Calendly |
 | Jay's feedback | #new-hire-onboarding, Granola notes | Review sheets |
 
 **Known gaps**
 
 - The call reviewer only has offers from 11/20, so offers stay on the Sales Tracker for now.
+- The EOD Tracker sheet and the Close meetings pull are no longer read (Dec 4): live calls come from the call reviewer.
+- Nothing here reads or writes the setter-data Supabase project. Supabase is read-only for these tasks, through the call-reviewer read-only query endpoint.
 - The Weekly/Monthly Report numbers mix conventions (go-live window, first-call window, calendar month); one convention still needs to be chosen.
 - The 2M tracker is never modified; it is read only.
 
@@ -142,11 +144,12 @@ Each number has one main source and a backup, and conflicts are flagged rather t
 
 **Claude**
 
-- [ ] Read the New Hire Tracker Roster tab and the EOD and Sales Trackers each morning; stop and post nothing if the Roster tab can't be read
+- [ ] Read the New Hire Tracker Roster tab, the call reviewer and the Sales Tracker each morning; stop and post nothing if the Roster tab can't be read
 - [ ] Post the daily milestone sweep when something is due, and the Saturday ramp table
 - [ ] Refresh the ramp dashboard each morning
 - [ ] Tag Jay at 5th and 10th showed-call checkpoints while he has open items
-- [ ] Update `config/feedback.json` from Jay's replies when asked, in a normal session
+- [ ] Log Jay's and Sheila's thread replies to `data/review_log.json` on each sweep run
+- [ ] Update `config/feedback.json` when asked, in a normal session
 
 **Open items**
 
