@@ -1,0 +1,21 @@
+{
+ "due": [
+  {
+   "group": "Justin Wood:preramp:week2",
+   "stage": "review2",
+   "lines": [
+    "*Justin Wood: setter week (pre-ramp week 2), full-team call review today* (started Mon 11/30).",
+    "Justin self-reviews on the Call Review Rubric and picks 1-2 setter calls for you to review at office hours, live or async. Jay: please DM Justin a reminder, and reply here with any new feedback so it gets logged."
+   ],
+   "keys": [
+    "Justin Wood:preramp:week2:review1",
+    "Justin Wood:preramp:week2:review2"
+   ]
+  }
+ ],
+ "mark": [
+  "Justin Wood:preramp:week2:review1",
+  "Justin Wood:preramp:week2:review2"
+ ],
+ "numbers": true
+}
