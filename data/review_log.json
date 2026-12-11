@@ -1,7 +1,29 @@
 {
  "Justin Wood": {
   "sheet": "https://docs.google.com/spreadsheets/d/14WKBwOVvuITVUEUiMmV7xBx4H0xNrkqJwwqwC1y6IaY/edit?usp=sharing",
-  "feedback": [],
+  "feedback": [
+   {
+    "date": "2026-12-10",
+    "category": "Discovery",
+    "issue": "connect ownership goal (semi-absentee) to business size and confirm fit",
+    "source": "https://smbdealhunter.slack.com/archives/C0CD29P851Q/p1796931218059389?thread_ts=1796903664.990019&cid=C0CD29P851Q",
+    "status": "open"
+   },
+   {
+    "date": "2026-12-10",
+    "category": "Expectations",
+    "issue": "set expectations on the setter call when goals and budget conflict",
+    "source": "https://smbdealhunter.slack.com/archives/C0CD29P851Q/p1796931218059389?thread_ts=1796903664.990019&cid=C0CD29P851Q",
+    "status": "open"
+   },
+   {
+    "date": "2026-12-10",
+    "category": "Pitch",
+    "issue": "tie answers back to the prospect's stated need (help evaluating and financing, not just deal sourcing)",
+    "source": "https://smbdealhunter.slack.com/archives/C0CD29P851Q/p1796931218059389?thread_ts=1796903664.990019&cid=C0CD29P851Q",
+    "status": "open"
+   }
+  ],
   "sheet_source": "https://smbdealhunter.slack.com/archives/C0CD29P851Q/p1796408985849099?thread_ts=1796385275.449739&cid=C0CD29P851Q"
  }
 }
