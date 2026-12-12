@@ -1,0 +1,1 @@
+{"query": "select f.day, f.closer, p.close_user_id, f.scheduled, f.showed, f.no_show, f.canceled, f.rescheduled, f.offers, f.to_confirm, f.recount_pending, f.computed_at from eod.closer_day_final f left join eod.person p on p.name = f.closer where f.day between '2026-01-01' and '2026-12-11' order by f.day, f.closer"}
