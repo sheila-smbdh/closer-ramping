@@ -1,0 +1,20 @@
+{
+ "due": [
+  {
+   "group": "Tyler:month2_ended:2026-12-13",
+   "stage": "result",
+   "lines": [
+    "*Tyler: ramp month 2 ended Sun 12/13.* Sheila and Jay: decision needed.",
+    "Final: 42 scheduled, 37 live, 5 closes, 14% CTC, $71K cash. Target $150K, floor $150K.",
+    "Below the $150K floor: out by the SOP, unless you decide otherwise."
+   ],
+   "keys": [
+    "Tyler:month2_ended:2026-12-13:result"
+   ]
+  }
+ ],
+ "mark": [
+  "Tyler:month2_ended:2026-12-13:result"
+ ],
+ "numbers": true
+}
