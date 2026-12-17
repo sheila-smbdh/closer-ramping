@@ -1,0 +1,1 @@
+{"query": "select day, closer, lead_id from eod.calls where call_type = 'close' and counted and outcome = 'showed' and day between '2026-01-01' and '2026-12-03' order by day, closer"}
